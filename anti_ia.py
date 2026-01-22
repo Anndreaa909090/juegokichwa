@@ -542,11 +542,6 @@ if st.session_state.modo == "menu":
         - Diccionarios Kichwa-Español certificados
         - Ministerio de Educación del Ecuador
         
-        ### Recursos adicionales para aprender Kichwa:
-        - 🌐 [DINEIB - Dirección Nacional de Educación Intercultural Bilingüe](http://www.educacion.gob.ec)
-        - 📖 Diccionario Kichwa - Español del Ministerio de Educación
-        - 🎓 Academia de la Lengua Kichwa
-        - 📱 Apps móviles: "Kichwa Yachakuy", "Quechua Learning"
         
         ### Importancia cultural:
         Aprender Kichwa ayuda a preservar una cultura milenaria y fortalece la identidad 
@@ -1069,17 +1064,4 @@ elif st.session_state.modo == "estadisticas":
     🌐 **Sitios Web:**
     - [Portal de Lenguas Indígenas - Ecuador](http://www.educacion.gob.ec)
     - Diccionario Digital Kichwa-Español
-    
-    📱 **Apps Móviles:**
-    - Kichwa Yachakuy
-    - Quechua Learning
-    - Ñuqanchik Runa Shimi
-    
-    📖 **Libros:**
-    - "Shimiyuk Kamu - Diccionario Kichwa-Castellano"
-    - "Yachakukkunapa Shimiyuk Kamu"
-    
-    🎓 **Cursos Online:**
-    - Academia de la Lengua Kichwa
-    - Plataformas educativas del Ministerio de Educación
     """)
