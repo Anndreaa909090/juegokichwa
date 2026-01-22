@@ -437,57 +437,80 @@ def usar_power_up_tiempo():
         st.session_state.tiempo_limite += 10
         st.success("⏰ ¡Añadiste 10 segundos extra!")
 
-# CSS personalizado
+# CSS personalizado - Optimizado para móvil
 st.markdown("""
 <style>
     .main-title {
         text-align: center;
-        font-size: 3.5em;
+        font-size: clamp(2em, 8vw, 3.5em);
         font-weight: bold;
         background: linear-gradient(90deg, #FF6B6B, #4ECDC4, #45B7D1);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         margin-bottom: 0.2em;
+        padding: 0 0.5em;
     }
     .subtitle {
         text-align: center;
-        font-size: 1.2em;
+        font-size: clamp(1em, 4vw, 1.2em);
         color: #666;
         margin-bottom: 2em;
+        padding: 0 1em;
     }
     .stat-card {
-        padding: 1.5em;
+        padding: clamp(1em, 3vw, 1.5em);
         border-radius: 10px;
         text-align: center;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
         box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        margin-bottom: 0.5em;
     }
     .stat-value {
-        font-size: 2.5em;
+        font-size: clamp(1.5em, 5vw, 2.5em);
         font-weight: bold;
         margin: 0.2em 0;
     }
     .stat-label {
-        font-size: 0.9em;
+        font-size: clamp(0.7em, 2.5vw, 0.9em);
         opacity: 0.9;
-    }
-    .category-btn {
-        padding: 2em;
-        border-radius: 15px;
-        text-align: center;
-        font-size: 1.5em;
-        font-weight: bold;
-        cursor: pointer;
-        transition: all 0.3s;
     }
     .stButton>button {
         width: 100%;
         border-radius: 10px;
-        padding: 1em;
-        font-size: 1.1em;
+        padding: clamp(0.8em, 2.5vw, 1em);
+        font-size: clamp(0.9em, 3vw, 1.1em);
         font-weight: bold;
         transition: all 0.3s;
+        min-height: 48px;
+    }
+    
+    /* Mejoras para móvil */
+    @media (max-width: 768px) {
+        .main-title {
+            font-size: 2.5em;
+        }
+        .stat-card {
+            padding: 1em 0.5em;
+        }
+        .stat-value {
+            font-size: 1.8em;
+        }
+        .stButton>button {
+            padding: 1.2em 0.5em;
+            font-size: 1em;
+        }
+        /* Hacer columnas responsive */
+        [data-testid="column"] {
+            min-width: 0 !important;
+        }
+    }
+    
+    /* Ocultar decoraciones de Streamlit en móvil */
+    @media (max-width: 768px) {
+        #MainMenu {visibility: hidden;}
+        footer {visibility: hidden;}
+        header {visibility: hidden;}
     }
 </style>
 """, unsafe_allow_html=True)
@@ -499,21 +522,28 @@ if st.session_state.modo == "menu":
     
     st.markdown("---")
     
-    col1, col2 = st.columns(2)
+    # Diseño responsive
+    st.markdown("### 🎮 Modos de Juego")
     
-    with col1:
-        st.markdown("### 🎮 Modos de Juego")
-        if st.button("🎯 Juego de Preguntas", use_container_width=True, type="primary"):
-            st.session_state.modo = "seleccionar_categoria"
-        
-        if st.button("📚 Diccionario", use_container_width=True):
-            st.session_state.modo = "diccionario"
-        
-        if st.button("📊 Estadísticas", use_container_width=True):
-            st.session_state.modo = "estadisticas"
-    
+    # Botón Juego de Preguntas
+    col1, col2, col3 = st.columns([1, 6, 1])
     with col2:
-        st.markdown("### 📖 ¿Cómo jugar?")
+        if st.button("🎯 Juego de Preguntas", use_container_width=True, type="primary", key="btn_juego_main"):
+            st.session_state.modo = "seleccionar_categoria"
+            st.rerun()
+        
+        if st.button("📚 Diccionario", use_container_width=True, key="btn_dict_main"):
+            st.session_state.modo = "diccionario"
+            st.rerun()
+        
+        if st.button("📊 Estadísticas", use_container_width=True, key="btn_stats_main"):
+            st.session_state.modo = "estadisticas"
+            st.rerun()
+    
+    st.markdown("---")
+    
+    # Información del juego
+    with st.expander("📖 ¿Cómo jugar?", expanded=False):
         st.info("""
         1. Selecciona una categoría
         2. Lee la palabra en Kichwa
@@ -537,12 +567,6 @@ if st.session_state.modo == "menu":
         El **Kichwa** (o Quechua) es una lengua indígena hablada por millones de personas en los Andes de Sudamérica, 
         principalmente en Ecuador, Perú, Bolivia y Colombia. Es una de las lenguas originarias más importantes de América.
         
-        ### Fuentes de este vocabulario:
-        - Comunidades indígenas de Ecuador
-        - Diccionarios Kichwa-Español certificados
-        - Ministerio de Educación del Ecuador
-        
-        
         ### Importancia cultural:
         Aprender Kichwa ayuda a preservar una cultura milenaria y fortalece la identidad 
         de los pueblos originarios andinos. ¡Cada palabra que aprendes mantiene viva esta lengua ancestral!
@@ -551,78 +575,63 @@ if st.session_state.modo == "menu":
         💡 **Dato importante:** El Kichwa es lengua oficial en Ecuador junto al español.
         """)
     
-    st.markdown("---")
-    
     # Configuración
     with st.expander("⚙️ Configuración del Juego"):
-        col1, col2 = st.columns(2)
+        st.markdown("#### 🎯 Nivel de dificultad:")
+        dificultad = st.radio(
+            "Selecciona:",
+            ["Fácil", "Normal", "Difícil"],
+            index=1,
+            horizontal=True,
+            label_visibility="collapsed"
+        )
+        st.session_state.dificultad = dificultad
         
-        with col1:
-            dificultad = st.radio(
-                "🎯 Nivel de dificultad:",
-                ["Fácil", "Normal", "Difícil"],
-                index=1,
-                horizontal=False
-            )
-            st.session_state.dificultad = dificultad
-            
-            st.info(f"""
-            **{dificultad}:**
-            - Fácil: 3 opciones
-            - Normal: 4 opciones  
-            - Difícil: 6 opciones + bonus pts
-            """)
+        st.info(f"""
+        **{dificultad}:**
+        - Fácil: 3 opciones
+        - Normal: 4 opciones  
+        - Difícil: 6 opciones + bonus pts
+        """)
         
-        with col2:
-            modo_juego = st.radio(
-                "🎮 Modo de Juego:",
-                ["Clásico", "Contrarreloj", "Desafío Extremo"],
-                index=0,
-                horizontal=False
-            )
-            st.session_state.modo_juego = modo_juego
-            
-            st.info(f"""
-            **{modo_juego}:**
-            - Clásico: Sin límite de tiempo
-            - Contrarreloj: 15s por pregunta
-            - Desafío Extremo: 10s + 8 opciones!
-            """)
+        st.markdown("#### 🎮 Modo de Juego:")
+        modo_juego = st.radio(
+            "Selecciona:",
+            ["Clásico", "Contrarreloj", "Desafío Extremo"],
+            index=0,
+            horizontal=False,
+            label_visibility="collapsed"
+        )
+        st.session_state.modo_juego = modo_juego
+        
+        st.info(f"""
+        **{modo_juego}:**
+        - Clásico: Sin límite de tiempo
+        - Contrarreloj: 15s por pregunta
+        - Desafío Extremo: 10s + 8 opciones!
+        """)
 
 # SELECCIÓN DE CATEGORÍA
 elif st.session_state.modo == "seleccionar_categoria":
     st.markdown('<h1 class="main-title">Selecciona una Categoría</h1>', unsafe_allow_html=True)
     
-    if st.button("⬅️ Volver al menú"):
+    if st.button("⬅️ Volver al menú", key="volver_menu_cat"):
         st.session_state.modo = "menu"
         st.rerun()
     
     st.markdown("---")
     
-    col1, col2 = st.columns(2)
+    # Botones más grandes y claros
+    categorias = [
+        ("🎨 COLORES", "Colores", "15 palabras", "#FF6B6B"),
+        ("🐾 ANIMALES", "Animales", "32 palabras", "#4ECDC4"),
+        ("👕 VESTIMENTA", "Vestimenta", "16 palabras", "#95E1D3"),
+        ("🔢 NÚMEROS", "Números", "17 palabras", "#FFD93D")
+    ]
     
-    with col1:
-        if st.button("🎨 COLORES\n\n15 palabras", use_container_width=True, key="btn_colores"):
-            st.session_state.categoria = "Colores"
-            st.session_state.modo = "juego"
-            reiniciar_juego()
-            st.rerun()
-        
-        if st.button("🐾 ANIMALES\n\n32 palabras", use_container_width=True, key="btn_animales"):
-            st.session_state.categoria = "Animales"
-            st.session_state.modo = "juego"
-            reiniciar_juego()
-            st.rerun()
-    
-    with col2:
-        if st.button("👕 VESTIMENTA\n\n16 palabras", use_container_width=True, key="btn_vestimenta"):
-            st.session_state.categoria = "Vestimenta"
-            st.session_state.modo = "juego"
-            reiniciar_juego()
-            st.rerun()
-        
-        if st.button("🔢 NÚMEROS\n\n17 palabras", use_container_width=True, key="btn_numeros"):
-            st.session_state.categoria = "Números"
+    for emoji_titulo, cat_key, num_palabras, color in categorias:
+        if st.button(f"{emoji_titulo}\n{num_palabras}", use_container_width=True, key=f"btn_cat_{cat_key}"):
+            st.session_state.categoria = cat_key
             st.session_state.modo = "juego"
             reiniciar_juego()
             st.rerun()
@@ -683,27 +692,31 @@ elif st.session_state.modo == "juego":
     st.markdown("---")
     st.markdown("### 🎁 Power-Ups Disponibles")
     
-    col1, col2, col3 = st.columns(3)
+    # Responsive para móvil
+    cols = st.columns(3)
     
-    with col1:
-        if st.button(f"🎯 Eliminar 2 opciones ({st.session_state.power_ups['eliminar_2']})", 
+    with cols[0]:
+        if st.button(f"🎯 Eliminar 2\n({st.session_state.power_ups['eliminar_2']})", 
                     disabled=st.session_state.power_ups['eliminar_2'] == 0,
-                    use_container_width=True):
+                    use_container_width=True,
+                    key="btn_powerup_eliminar"):
             usar_power_up_eliminar()
             st.rerun()
     
-    with col2:
-        if st.button(f"⏰ +10 segundos ({st.session_state.power_ups['tiempo_extra']})", 
+    with cols[1]:
+        if st.button(f"⏰ +10seg\n({st.session_state.power_ups['tiempo_extra']})", 
                     disabled=st.session_state.power_ups['tiempo_extra'] == 0 or st.session_state.tiempo_limite is None,
-                    use_container_width=True):
+                    use_container_width=True,
+                    key="btn_powerup_tiempo"):
             usar_power_up_tiempo()
             st.rerun()
     
-    with col3:
-        st.button(f"💚 Segunda oportunidad ({st.session_state.power_ups['segunda_oportunidad']})", 
+    with cols[2]:
+        st.button(f"💚 2da chance\n({st.session_state.power_ups['segunda_oportunidad']})", 
                  disabled=True,
                  use_container_width=True,
-                 help="Se usa automáticamente al fallar")
+                 help="Se usa automáticamente al fallar",
+                 key="btn_powerup_segunda")
     
     st.markdown("---")
     
@@ -732,53 +745,59 @@ elif st.session_state.modo == "juego":
     
     # Mostrar pregunta
     if st.session_state.pregunta_actual:
-        col1, col2, col3 = st.columns([2, 2, 1])
+        # Header responsive
+        col1, col2 = st.columns([3, 1])
         
         with col1:
-            st.markdown(f"### 📚 Categoría: {st.session_state.categoria}")
-        
-        with col2:
+            st.markdown(f"### 📚 {st.session_state.categoria}")
             total_palabras = len(VOCABULARIO[st.session_state.categoria])
             palabras_vistas = len(st.session_state.preguntas_usadas)
-            st.markdown(f"### 📊 Progreso: {palabras_vistas}/{total_palabras}")
+            st.markdown(f"**Progreso: {palabras_vistas}/{total_palabras}**")
         
-        with col3:
-            if st.button("🔊", key="btn_escuchar_pregunta", help="Escuchar palabra"):
+        with col2:
+            if st.button("🔊", key="btn_escuchar_pregunta", help="Escuchar palabra", use_container_width=True):
                 reproducir_audio(st.session_state.pregunta_actual['kichwa'], lang='es')
         
-        # Mostrar la pregunta con estilo mejorado
+        # Mostrar la pregunta con estilo mejorado y responsive
         pregunta_html = f"""
         <div style="
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 2.5em;
+            padding: clamp(1.5em, 4vw, 2.5em);
             border-radius: 20px;
             text-align: center;
             margin: 1em 0;
             box-shadow: 0 10px 25px rgba(0,0,0,0.3);
             border: 3px solid rgba(255,255,255,0.2);
         ">
-            <h1 style="color: white; margin: 0; font-size: 3em; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+            <h1 style="color: white; margin: 0; font-size: clamp(1.5em, 5vw, 3em); text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
                 🎯 ¿Qué significa <strong style="color: #FFD700;">{st.session_state.pregunta_actual['kichwa']}</strong>?
             </h1>
         </div>
         """
         st.markdown(pregunta_html, unsafe_allow_html=True)
         
-        # Mostrar modo de juego
-        st.markdown(f"<p style='text-align: center; color: #666; font-size: 1.1em;'>🎮 Modo: <strong>{st.session_state.modo_juego}</strong> | 🎯 Dificultad: <strong>{st.session_state.dificultad}</strong></p>", unsafe_allow_html=True)
+        # Mostrar modo de juego responsive
+        st.markdown(f"<p style='text-align: center; color: #666; font-size: clamp(0.9em, 2.5vw, 1.1em);'>🎮 {st.session_state.modo_juego} | 🎯 {st.session_state.dificultad}</p>", unsafe_allow_html=True)
         
         st.markdown("### 👇 Selecciona la respuesta correcta:")
         
-        # Mostrar opciones en grid dinámico
+        # Mostrar opciones en grid dinámico y responsive
         num_opciones = len(st.session_state.opciones)
-        num_cols = 2 if num_opciones <= 4 else 3 if num_opciones <= 6 else 4
-        cols = st.columns(num_cols)
+        
+        # En móvil, siempre 1 columna. En desktop, 2 o más
+        if num_opciones <= 4:
+            cols = st.columns(1)  # Una columna en móvil
+        elif num_opciones <= 6:
+            cols = st.columns(2)  # Dos columnas
+        else:
+            cols = st.columns(2)  # Dos columnas incluso con muchas opciones
         
         for idx, opcion in enumerate(st.session_state.opciones):
-            with cols[idx % num_cols]:
+            col_idx = idx % len(cols)
+            with cols[col_idx]:
                 if st.button(
                     f"{opcion['castellano']}", 
-                    key=f"opcion_{idx}",
+                    key=f"opcion_{idx}_{opcion['kichwa']}",
                     use_container_width=True,
                     disabled=st.session_state.respuesta_bloqueada
                 ):
@@ -808,11 +827,11 @@ elif st.session_state.modo == "juego":
     
     col1, col2 = st.columns([1, 1])
     with col1:
-        if st.button("🏠 Volver al menú"):
+        if st.button("🏠 Volver al menú", key="volver_menu_juego"):
             st.session_state.modo = "menu"
             st.rerun()
     with col2:
-        if st.button("🔄 Nueva partida"):
+        if st.button("🔄 Nueva partida", key="nueva_partida_juego"):
             reiniciar_juego()
             st.rerun()
     
@@ -952,11 +971,11 @@ elif st.session_state.modo == "fin_juego":
     
     col1, col2 = st.columns(2)
     with col1:
-        if st.button("🔄 Jugar de nuevo", use_container_width=True, type="primary"):
+        if st.button("🔄 Jugar de nuevo", use_container_width=True, type="primary", key="jugar_nuevo_fin"):
             st.session_state.modo = "seleccionar_categoria"
             st.rerun()
     with col2:
-        if st.button("🏠 Volver al menú", use_container_width=True):
+        if st.button("🏠 Volver al menú", use_container_width=True, key="volver_menu_fin"):
             st.session_state.modo = "menu"
             st.rerun()
 
@@ -964,19 +983,16 @@ elif st.session_state.modo == "fin_juego":
 elif st.session_state.modo == "diccionario":
     st.markdown('<h1 class="main-title">📚 Diccionario Kichwa</h1>', unsafe_allow_html=True)
     
-    if st.button("⬅️ Volver al menú"):
+    if st.button("⬅️ Volver al menú", key="volver_menu_dict"):
         st.session_state.modo = "menu"
         st.rerun()
     
     st.markdown("---")
     
-    col1, col2 = st.columns([2, 1])
+    # Layout responsive
+    categoria_dict = st.selectbox("Selecciona una categoría:", list(VOCABULARIO.keys()))
     
-    with col1:
-        categoria_dict = st.selectbox("Selecciona una categoría:", list(VOCABULARIO.keys()))
-    
-    with col2:
-        buscar = st.text_input("🔍 Buscar palabra:", "")
+    buscar = st.text_input("🔍 Buscar palabra:", "")
     
     datos = VOCABULARIO[categoria_dict]
     
@@ -988,40 +1004,39 @@ elif st.session_state.modo == "diccionario":
     st.markdown(f"### Total de palabras encontradas: {len(datos)}")
     st.markdown("---")
     
-    # Mostrar en tabla mejorada
+    # Mostrar en formato más compacto para móvil
     for idx, item in enumerate(datos, 1):
-        # Crear container para cada palabra
         with st.container():
-            col1, col2, col3, col4 = st.columns([1, 3, 3, 1])
+            col1, col2, col3 = st.columns([1, 5, 1])
             
             with col1:
                 st.markdown(f"**#{idx}**")
             
             with col2:
                 st.markdown(f"### 🗣️ {item['kichwa']}")
-            
-            with col3:
+                
                 # Si es color, mostrar el color
                 if categoria_dict == "Colores" and 'color' in item:
                     color_hex = item['color']
                     border = "1px solid #000" if color_hex == "#FFFFFF" else "none"
                     st.markdown(f"""
-                    <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                         <div style="
-                            width: 40px;
-                            height: 40px;
+                            width: 30px;
+                            height: 30px;
                             background-color: {color_hex};
                             border: {border};
                             border-radius: 5px;
+                            flex-shrink: 0;
                         "></div>
-                        <span style="font-size: 1.2em;"><strong>{item['castellano']}</strong></span>
+                        <span style="font-size: clamp(1em, 3vw, 1.2em);"><strong>{item['castellano']}</strong></span>
                     </div>
                     """, unsafe_allow_html=True)
                 else:
                     st.markdown(f"### 📝 {item['castellano']}")
             
-            with col4:
-                if st.button("🔊", key=f"audio_{idx}_{item['kichwa']}", help="Escuchar pronunciación"):
+            with col3:
+                if st.button("🔊", key=f"audio_dict_{idx}_{item['kichwa']}", help="Escuchar", use_container_width=True):
                     reproducir_audio(item['kichwa'], lang='es')
             
             if idx < len(datos):
@@ -1031,12 +1046,13 @@ elif st.session_state.modo == "diccionario":
 elif st.session_state.modo == "estadisticas":
     st.markdown('<h1 class="main-title">📊 Estadísticas</h1>', unsafe_allow_html=True)
     
-    if st.button("⬅️ Volver al menú"):
+    if st.button("⬅️ Volver al menú", key="volver_menu_stats"):
         st.session_state.modo = "menu"
         st.rerun()
     
     st.markdown("---")
     
+    # Grid responsive
     col1, col2 = st.columns(2)
     
     with col1:
@@ -1061,7 +1077,9 @@ elif st.session_state.modo == "estadisticas":
     st.info("""
     **Para profundizar en el Kichwa:**
     
-    🌐 **Sitios Web:**
-    - [Portal de Lenguas Indígenas - Ecuador](http://www.educacion.gob.ec)
-    - Diccionario Digital Kichwa-Español
+    
+    📖 **Libros:**
+    - "Shimiyuk Kamu - Diccionario Kichwa-Castellano"
+    - "Yachakukkunapa Shimiyuk Kamu"
+    
     """)
