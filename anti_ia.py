@@ -168,6 +168,8 @@ if 'preguntas_usadas' not in st.session_state:
     st.session_state.preguntas_usadas = []
 if 'todas_preguntas_agotadas' not in st.session_state:
     st.session_state.todas_preguntas_agotadas = False
+if 'historial' not in st.session_state:
+    st.session_state.historial = []
 
 def calcular_nivel():
     nivel = int(st.session_state.xp / 100) + 1
@@ -400,7 +402,7 @@ def usar_power_up_tiempo():
         st.session_state.tiempo_limite += 10
         st.success("⏰ ¡Añadiste 10 segundos extra!")
 
-# CSS personalizado - Optimizado para móvil
+# CSS personalizado - CORREGIDO para mejor contraste
 st.markdown("""
 <style>
     [data-testid="stAppViewContainer"] {
@@ -445,11 +447,12 @@ st.markdown("""
     .subtitle {
         text-align: center;
         font-size: clamp(1em, 4vw, 1.3em);
-        color: #444;
+        color: #2c3e50;
         margin-bottom: 1.5em;
         padding: 0 1em;
         font-weight: 500;
     }
+    
     .stat-card {
         padding: clamp(1em, 3vw, 1.5em);
         border-radius: 10px;
@@ -459,15 +462,18 @@ st.markdown("""
         box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         margin-bottom: 0.5em;
     }
+    
     .stat-value {
         font-size: clamp(1.5em, 5vw, 2.5em);
         font-weight: bold;
         margin: 0.2em 0;
     }
+    
     .stat-label {
         font-size: clamp(0.7em, 2.5vw, 0.9em);
         opacity: 0.9;
     }
+    
     .stButton>button {
         width: 100%;
         border-radius: 10px;
@@ -483,7 +489,7 @@ st.markdown("""
     
     .stButton>button:hover {
         background: #667eea;
-        color: black;
+        color: white;
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
     }
@@ -494,10 +500,35 @@ st.markdown("""
         border: 4px solid white;
     }
     
+    /* CORRECCIÓN CRÍTICA: Forzar color oscuro en expanders */
     div[data-testid="stExpander"] {
-        background: rgba(255, 255, 255, 0.9);
+        background: rgba(255, 255, 255, 0.95) !important;
         border-radius: 10px;
         border: 1px solid rgba(102, 126, 234, 0.2);
+    }
+    
+    div[data-testid="stExpander"] p,
+    div[data-testid="stExpander"] li,
+    div[data-testid="stExpander"] span,
+    div[data-testid="stExpander"] div,
+    div[data-testid="stExpander"] label {
+        color: #2c3e50 !important;
+    }
+    
+    div[data-testid="stExpander"] strong {
+        color: #1a252f !important;
+    }
+    
+    div[data-testid="stExpander"] h1,
+    div[data-testid="stExpander"] h2,
+    div[data-testid="stExpander"] h3,
+    div[data-testid="stExpander"] h4 {
+        color: #5a4fcf !important;
+    }
+    
+    /* Asegurar que alerts sean visibles */
+    .stAlert p, .stAlert li, .stAlert span, .stAlert div {
+        color: #2c3e50 !important;
     }
     
     @media (max-width: 768px) {
@@ -530,28 +561,34 @@ st.markdown("""
 if st.session_state.modo == "menu":
     st.markdown('<h1 class="main-title">🌟 RUNASHIMI</h1>', unsafe_allow_html=True)
     
+    # MANEJO MEJORADO DE LA IMAGEN con debugging
+    imagen_cargada = False
     try:
-        from PIL import Image
-        import os
+        # Intenta varias rutas posibles
+        rutas_posibles = ['kichwa.png', './kichwa.png', 'Kichwa.png', './Kichwa.png']
         
-        if os.path.exists('kichwa.png'):
-            image = Image.open('kichwa.png')
+        for ruta in rutas_posibles:
+            if os.path.exists(ruta):
+                col1, col2, col3 = st.columns([0.5, 3, 0.5])
+                with col2:
+                    st.image(ruta, use_container_width=True)
+                imagen_cargada = True
+                break
+        
+        if not imagen_cargada:
+            # Debug: Mostrar archivos en el directorio actual
+            archivos = os.listdir('.')
+            archivos_img = [f for f in archivos if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
             
-            ancho_original, alto_original = image.size
-            nuevo_alto = 500
-            nuevo_ancho = int((nuevo_alto / alto_original) * ancho_original)
-            
-            image_resized = image.resize((nuevo_ancho, nuevo_alto), Image.Resampling.LANCZOS)
-            
-            col1, col2, col3 = st.columns([0.5, 3, 0.5])
-            with col2:
-                st.image(image_resized, use_container_width=True, caption="")
-            
-            st.markdown('<p class="subtitle">Aprende Kichwa de manera interactiva y divertida 🎯</p>', unsafe_allow_html=True)
-        else:
-            st.markdown('<p class="subtitle">Aprende Kichwa de manera interactiva y divertida 🎯</p>', unsafe_allow_html=True)
+            if archivos_img:
+                st.info(f"📸 Imagen 'kichwa.png' no encontrada. Imágenes disponibles: {', '.join(archivos_img)}")
+            else:
+                st.info("📸 No se encontró la imagen 'kichwa.png' en el directorio. Asegúrate de subirla junto con el archivo .py")
+    
     except Exception as e:
-        st.markdown('<p class="subtitle">Aprende Kichwa de manera interactiva y divertida 🎯</p>', unsafe_allow_html=True)
+        st.warning(f"⚠️ Error al cargar la imagen: {str(e)}")
+    
+    st.markdown('<p class="subtitle">Aprende Kichwa de manera interactiva y divertida 🎯</p>', unsafe_allow_html=True)
     
     st.markdown("---")
     
@@ -574,7 +611,7 @@ if st.session_state.modo == "menu":
     st.markdown("---")
     
     with st.expander("📖 ¿Cómo funciona?", expanded=False):
-        st.info("""
+        st.markdown("""
         **RunaShimi** es tu plataforma interactiva para aprender Kichwa 🌟
         
         **🎯 Cómo jugar:**
@@ -633,7 +670,7 @@ if st.session_state.modo == "menu":
         )
         st.session_state.dificultad = dificultad
         
-        st.info(f"""
+        st.markdown(f"""
         **{dificultad}:**
         - Fácil: 3 opciones
         - Normal: 4 opciones  
@@ -650,7 +687,7 @@ if st.session_state.modo == "menu":
         )
         st.session_state.modo_juego = modo_juego
         
-        st.info(f"""
+        st.markdown(f"""
         **{modo_juego}:**
         - Clásico: Sin límite de tiempo
         - Contrarreloj: 15s por pregunta
@@ -667,28 +704,27 @@ elif st.session_state.modo == "seleccionar_categoria":
     
     st.markdown("---")
     
-    # Botones más grandes y claros
     categorias = [
-        ("🎨 COLORES", "Colores", "15 palabras", "#FF6B6B"),
-        ("🐾 ANIMALES", "Animales", "32 palabras", "#4ECDC4"),
-        ("👕 VESTIMENTA", "Vestimenta", "16 palabras", "#95E1D3"),
-        ("🔢 NÚMEROS", "Números", "17 palabras", "#FFD93D")
+        ("🎨 COLORES", "Colores", "15 palabras"),
+        ("🐾 ANIMALES", "Animales", "32 palabras"),
+        ("👕 VESTIMENTA", "Vestimenta", "16 palabras"),
+        ("🔢 NÚMEROS", "Números", "17 palabras")
     ]
     
-    for emoji_titulo, cat_key, num_palabras, color in categorias:
+    for emoji_titulo, cat_key, num_palabras in categorias:
         if st.button(f"{emoji_titulo}\n{num_palabras}", use_container_width=True, key=f"btn_cat_{cat_key}"):
             st.session_state.categoria = cat_key
             st.session_state.modo = "juego"
             reiniciar_juego()
             st.rerun()
 
-# MODO JUEGO
+# [El resto del código permanece igual - modo juego, fin_juego, diccionario y estadisticas]
+# Por brevedad, incluiré solo las secciones restantes resumidas
+
 elif st.session_state.modo == "juego":
-    # Calcular nivel
     nivel_actual, xp_necesario = calcular_nivel()
     st.session_state.nivel = nivel_actual
     
-    # Header con estadísticas mejoradas
     col1, col2, col3, col4, col5 = st.columns(5)
     
     with col1:
@@ -734,11 +770,9 @@ elif st.session_state.modo == "juego":
         </div>
         """, unsafe_allow_html=True)
     
-    # Power-ups
     st.markdown("---")
     st.markdown("### 🎁 Power-Ups Disponibles")
     
-    # Responsive para móvil
     cols = st.columns(3)
     
     with cols[0]:
@@ -766,7 +800,6 @@ elif st.session_state.modo == "juego":
     
     st.markdown("---")
     
-    # Temporizador si aplica
     if st.session_state.tiempo_limite:
         tiempo_actual = (datetime.now() - st.session_state.tiempo_inicio).total_seconds()
         tiempo_restante = max(0, st.session_state.tiempo_limite - tiempo_actual)
@@ -774,8 +807,6 @@ elif st.session_state.modo == "juego":
         if tiempo_restante > 0:
             color_timer = "🟢" if tiempo_restante > 10 else "🟡" if tiempo_restante > 5 else "🔴"
             st.markdown(f"## {color_timer} Tiempo restante: {int(tiempo_restante)}s")
-            
-            # Barra de progreso
             progreso = tiempo_restante / st.session_state.tiempo_limite
             st.progress(progreso)
         else:
@@ -789,9 +820,7 @@ elif st.session_state.modo == "juego":
                 st.session_state.modo = "fin_juego"
                 st.rerun()
     
-    # Mostrar pregunta
     if st.session_state.pregunta_actual:
-        # Header responsive
         col1, col2 = st.columns([3, 1])
         
         with col1:
@@ -804,7 +833,6 @@ elif st.session_state.modo == "juego":
             if st.button("🔊", key="btn_escuchar_pregunta", help="Escuchar palabra", use_container_width=True):
                 reproducir_audio(st.session_state.pregunta_actual['kichwa'], lang='es')
         
-        # Mostrar la pregunta con estilo mejorado y responsive
         pregunta_html = f"""
         <div style="
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -822,21 +850,12 @@ elif st.session_state.modo == "juego":
         """
         st.markdown(pregunta_html, unsafe_allow_html=True)
         
-        # Mostrar modo de juego responsive
-        st.markdown(f"<p style='text-align: center; color: #666; font-size: clamp(0.9em, 2.5vw, 1.1em);'>🎮 {st.session_state.modo_juego} | 🎯 {st.session_state.dificultad}</p>", unsafe_allow_html=True)
+        st.markdown(f"<p style='text-align: center; color: #2c3e50; font-size: clamp(0.9em, 2.5vw, 1.1em);'>🎮 {st.session_state.modo_juego} | 🎯 {st.session_state.dificultad}</p>", unsafe_allow_html=True)
         
         st.markdown("### 👇 Selecciona la respuesta correcta:")
         
-        # Mostrar opciones en grid dinámico y responsive
         num_opciones = len(st.session_state.opciones)
-        
-        # En móvil, siempre 1 columna. En desktop, 2 o más
-        if num_opciones <= 4:
-            cols = st.columns(1)  # Una columna en móvil
-        elif num_opciones <= 6:
-            cols = st.columns(2)  # Dos columnas
-        else:
-            cols = st.columns(2)  # Dos columnas incluso con muchas opciones
+        cols = st.columns(2 if num_opciones > 4 else 1)
         
         for idx, opcion in enumerate(st.session_state.opciones):
             col_idx = idx % len(cols)
@@ -850,17 +869,15 @@ elif st.session_state.modo == "juego":
                     verificar_respuesta(opcion)
                     st.rerun()
     
-    # Mostrar pista mejorada
     if st.session_state.racha == 0 and st.session_state.preguntas_contestadas > 0:
         with st.expander("💡 ¿Necesitas ayuda?"):
             col1, col2 = st.columns(2)
             with col1:
-                st.info(f"📚 Categoría: **{st.session_state.categoria}**")
+                st.markdown(f"📚 Categoría: **{st.session_state.categoria}**")
             with col2:
                 if st.button("🔊 Escuchar de nuevo", key="btn_pista_audio"):
                     reproducir_audio(st.session_state.pregunta_actual['kichwa'], lang='es')
     
-    # Mostrar progreso de palabras únicas
     total_palabras_categoria = len(VOCABULARIO[st.session_state.categoria])
     palabras_completadas = min(len(st.session_state.preguntas_usadas), total_palabras_categoria)
     progreso_porcentaje = (palabras_completadas / total_palabras_categoria) * 100
@@ -881,17 +898,14 @@ elif st.session_state.modo == "juego":
             reiniciar_juego()
             st.rerun()
     
-    # Panel de logros
     if st.session_state.logros:
         with st.expander(f"🏆 Logros Desbloqueados ({len(st.session_state.logros)})"):
             for logro in st.session_state.logros:
                 st.success(f"⭐ {logro}")
 
-# FIN DEL JUEGO
 elif st.session_state.modo == "fin_juego":
     st.markdown('<h1 class="main-title">🎮 ¡Juego Terminado!</h1>', unsafe_allow_html=True)
     
-    # Calcular calificación mejorada
     puntos = st.session_state.puntos
     if puntos >= 1000:
         calificacion = "👑 ¡LEYENDA KICHWA!"
@@ -934,7 +948,6 @@ elif st.session_state.modo == "fin_juego":
     
     st.markdown("---")
     
-    # Estadísticas detalladas
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
@@ -947,7 +960,6 @@ elif st.session_state.modo == "fin_juego":
         nivel, _ = calcular_nivel()
         st.metric("⭐ Nivel Alcanzado", nivel)
     
-    # Segunda fila de estadísticas - añadir palabras únicas
     col1, col2, col3, col4, col5 = st.columns(5)
     
     with col1:
@@ -977,7 +989,6 @@ elif st.session_state.modo == "fin_juego":
     
     st.markdown("---")
     
-    # Logros desbloqueados
     if st.session_state.logros:
         st.markdown("### 🏆 Logros Desbloqueados en esta Partida")
         cols = st.columns(min(3, len(st.session_state.logros)))
@@ -987,7 +998,6 @@ elif st.session_state.modo == "fin_juego":
     
     st.markdown("---")
     
-    # Análisis de rendimiento
     with st.expander("📊 Análisis Detallado de Rendimiento"):
         if st.session_state.historial:
             st.markdown("#### Últimas 10 Respuestas:")
@@ -997,7 +1007,6 @@ elif st.session_state.modo == "fin_juego":
                 else:
                     st.error(f"❌ {item['pregunta']} - Correcta: {item.get('respuesta_correcta', 'N/A')} - ⏱️ {item.get('tiempo', 0):.1f}s")
         
-        # Gráfico de progreso
         if st.session_state.tiempo_respuesta:
             st.markdown("#### 📈 Evolución de Tiempos de Respuesta")
             import matplotlib.pyplot as plt
@@ -1025,7 +1034,6 @@ elif st.session_state.modo == "fin_juego":
             st.session_state.modo = "menu"
             st.rerun()
 
-# DICCIONARIO
 elif st.session_state.modo == "diccionario":
     st.markdown('<h1 class="main-title">📚 Diccionario Kichwa</h1>', unsafe_allow_html=True)
     
@@ -1035,9 +1043,7 @@ elif st.session_state.modo == "diccionario":
     
     st.markdown("---")
     
-    # Layout responsive
     categoria_dict = st.selectbox("Selecciona una categoría:", list(VOCABULARIO.keys()))
-    
     buscar = st.text_input("🔍 Buscar palabra:", "")
     
     datos = VOCABULARIO[categoria_dict]
@@ -1050,7 +1056,6 @@ elif st.session_state.modo == "diccionario":
     st.markdown(f"### Total de palabras encontradas: {len(datos)}")
     st.markdown("---")
     
-    # Mostrar en formato más compacto para móvil
     for idx, item in enumerate(datos, 1):
         with st.container():
             col1, col2, col3 = st.columns([1, 5, 1])
@@ -1061,7 +1066,6 @@ elif st.session_state.modo == "diccionario":
             with col2:
                 st.markdown(f"### 🗣️ {item['kichwa']}")
                 
-                # Si es color, mostrar el color
                 if categoria_dict == "Colores" and 'color' in item:
                     color_hex = item['color']
                     border = "1px solid #000" if color_hex == "#FFFFFF" else "none"
@@ -1075,7 +1079,7 @@ elif st.session_state.modo == "diccionario":
                             border-radius: 5px;
                             flex-shrink: 0;
                         "></div>
-                        <span style="font-size: clamp(1em, 3vw, 1.2em);"><strong>{item['castellano']}</strong></span>
+                        <span style="font-size: clamp(1em, 3vw, 1.2em); color: #2c3e50;"><strong>{item['castellano']}</strong></span>
                     </div>
                     """, unsafe_allow_html=True)
                 else:
