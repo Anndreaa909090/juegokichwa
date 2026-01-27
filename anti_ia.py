@@ -8,8 +8,8 @@ import tempfile
 
 # Configuración de la página
 st.set_page_config(
-    page_title="Yachay Kichwa",
-    page_icon="🎓",
+    page_title="KichwaPlay - Aprende Jugando",
+    page_icon="🎮",
     layout="wide"
 )
 
@@ -172,7 +172,6 @@ if 'preguntas_usadas' not in st.session_state:
 if 'todas_preguntas_agotadas' not in st.session_state:
     st.session_state.todas_preguntas_agotadas = False
 
-# Función para calcular XP y nivel
 def calcular_nivel():
     nivel = int(st.session_state.xp / 100) + 1
     xp_para_siguiente = (nivel * 100) - st.session_state.xp
@@ -184,7 +183,6 @@ def desbloquear_logro(nombre_logro, descripcion):
         st.balloons()
         st.success(f"🏆 ¡Logro desbloqueado! {nombre_logro}: {descripcion}")
 
-# Función para reproducir audio
 def reproducir_audio(texto, lang='es'):
     try:
         tts = gTTS(text=texto, lang=lang, slow=False)
@@ -211,27 +209,20 @@ def reproducir_audio(texto, lang='es'):
 def generar_pregunta():
     datos = VOCABULARIO[st.session_state.categoria]
     
-    # Filtrar preguntas que no se han usado
     preguntas_disponibles = [item for item in datos 
                             if item['kichwa'] not in st.session_state.preguntas_usadas]
     
-    # Si no hay preguntas disponibles, reiniciar el pool o marcar como completado
     if not preguntas_disponibles:
         st.session_state.todas_preguntas_agotadas = True
-        # Reiniciar preguntas usadas para permitir repetición
         st.session_state.preguntas_usadas = []
         preguntas_disponibles = datos
         st.info("🎉 ¡Has completado todas las palabras! Comenzando nuevo ciclo...")
     else:
         st.session_state.todas_preguntas_agotadas = False
     
-    # Seleccionar pregunta aleatoria de las disponibles
     correcta = random.choice(preguntas_disponibles)
-    
-    # Marcar como usada
     st.session_state.preguntas_usadas.append(correcta['kichwa'])
     
-    # Ajustar número de opciones según dificultad y modo
     if st.session_state.modo_juego == "Desafío Extremo":
         num_opciones = 8
     elif st.session_state.dificultad == "Difícil":
@@ -241,14 +232,10 @@ def generar_pregunta():
     else:
         num_opciones = 3
     
-    # Generar opciones incorrectas
     incorrectas = [item for item in datos if item['kichwa'] != correcta['kichwa']]
-    
-    # Asegurar que haya suficientes opciones
     num_opciones_incorrectas = min(num_opciones - 1, len(incorrectas))
     opciones_incorrectas = random.sample(incorrectas, num_opciones_incorrectas)
     
-    # Combinar y mezclar opciones
     todas_opciones = opciones_incorrectas + [correcta]
     random.shuffle(todas_opciones)
     
@@ -257,7 +244,6 @@ def generar_pregunta():
     st.session_state.tiempo_inicio = datetime.now()
     st.session_state.respuesta_bloqueada = False
     
-    # Establecer tiempo límite según modo
     if st.session_state.modo_juego == "Contrarreloj":
         st.session_state.tiempo_limite = 15
     elif st.session_state.modo_juego == "Desafío Extremo":
@@ -265,7 +251,6 @@ def generar_pregunta():
     else:
         st.session_state.tiempo_limite = None
 
-# Función para verificar respuesta
 def verificar_respuesta(seleccionada):
     if st.session_state.respuesta_bloqueada:
         return
@@ -275,10 +260,8 @@ def verificar_respuesta(seleccionada):
     st.session_state.tiempo_respuesta.append(tiempo_transcurrido)
     
     if seleccionada['kichwa'] == st.session_state.pregunta_actual['kichwa']:
-        # Calcular puntos con múltiples bonificaciones
         puntos_base = 10
         
-        # Bonificación por velocidad
         if tiempo_transcurrido < 3:
             bonus_velocidad = 15
             velocidad_msg = "⚡ ULTRA RÁPIDO!"
@@ -292,7 +275,6 @@ def verificar_respuesta(seleccionada):
             bonus_velocidad = 0
             velocidad_msg = ""
         
-        # Bonificación por racha (combo)
         if st.session_state.racha >= 10:
             st.session_state.combo_multiplier = 3.0
             combo_msg = "🔥 COMBO x3!"
@@ -303,7 +285,6 @@ def verificar_respuesta(seleccionada):
             st.session_state.combo_multiplier = 1.0
             combo_msg = ""
         
-        # Bonificación por dificultad
         if st.session_state.dificultad == "Difícil":
             bonus_dificultad = 5
         elif st.session_state.modo_juego == "Desafío Extremo":
@@ -311,11 +292,8 @@ def verificar_respuesta(seleccionada):
         else:
             bonus_dificultad = 0
         
-        # Calcular puntos totales
         puntos_sin_multiplicar = puntos_base + bonus_velocidad + bonus_dificultad
         puntos_ganados = int(puntos_sin_multiplicar * st.session_state.combo_multiplier)
-        
-        # XP independiente de puntos
         xp_ganado = 20 + (st.session_state.racha * 2)
         
         st.session_state.puntos += puntos_ganados
@@ -334,7 +312,6 @@ def verificar_respuesta(seleccionada):
             'xp': xp_ganado
         })
         
-        # Verificar logros
         if st.session_state.racha == 5:
             desbloquear_logro("Primera Racha", "Consigue 5 respuestas correctas seguidas")
         elif st.session_state.racha == 10:
@@ -348,31 +325,26 @@ def verificar_respuesta(seleccionada):
         if st.session_state.puntos >= 500:
             desbloquear_logro("Acumulador", "Consigue 500 puntos")
         
-        # Verificar si completó todas las palabras de la categoría
         total_palabras = len(VOCABULARIO[st.session_state.categoria])
         if len(st.session_state.preguntas_usadas) >= total_palabras and not st.session_state.todas_preguntas_agotadas:
             desbloquear_logro(f"Dominio de {st.session_state.categoria}", 
                             f"Completaste todas las {total_palabras} palabras de {st.session_state.categoria}")
         
-        # Mensaje de éxito
         mensaje_principal = f"✅ ¡CORRECTO! +{puntos_ganados} pts | +{xp_ganado} XP"
         mensaje_detalles = f"{velocidad_msg} {combo_msg}".strip()
         
         st.success(f"{mensaje_principal}\n{mensaje_detalles}")
         
-        # Regenerar power-ups aleatoriamente
-        if random.random() < 0.1:  # 10% de probabilidad
+        if random.random() < 0.1:
             power_up = random.choice(['eliminar_2', 'tiempo_extra', 'segunda_oportunidad'])
             st.session_state.power_ups[power_up] += 1
             st.info(f"🎁 ¡Power-up obtenido! {power_up.replace('_', ' ').title()}")
         
-        # Esperar un momento antes de generar la siguiente pregunta
         import time
         time.sleep(0.5)
         generar_pregunta()
         
     else:
-        # Respuesta incorrecta
         usar_segunda_oportunidad = False
         
         if st.session_state.power_ups['segunda_oportunidad'] > 0:
@@ -385,7 +357,6 @@ def verificar_respuesta(seleccionada):
             st.session_state.power_ups['segunda_oportunidad'] -= 1
             st.warning("💚 Segunda oportunidad usada. ¡Intenta de nuevo!")
             st.session_state.respuesta_bloqueada = False
-            # Restar el tiempo usado para que no afecte la siguiente respuesta
             st.session_state.tiempo_inicio = datetime.now()
         else:
             st.session_state.vidas -= 1
@@ -400,15 +371,12 @@ def verificar_respuesta(seleccionada):
             
             if st.session_state.vidas > 0:
                 st.error(f"❌ Incorrecto. La respuesta era: **{st.session_state.pregunta_actual['castellano']}**")
-                # Pausa breve para que el usuario vea el mensaje
                 import time
                 time.sleep(0.5)
-                # Generar siguiente pregunta automáticamente
                 generar_pregunta()
             else:
                 st.session_state.modo = "fin_juego"
 
-# Función para reiniciar juego
 def reiniciar_juego():
     st.session_state.puntos = 0
     st.session_state.vidas = 3
@@ -417,14 +385,13 @@ def reiniciar_juego():
     st.session_state.combo_multiplier = 1.0
     st.session_state.historial = []
     st.session_state.tiempo_respuesta = []
-    st.session_state.preguntas_usadas = []  # Limpiar preguntas usadas
+    st.session_state.preguntas_usadas = []
     st.session_state.todas_preguntas_agotadas = False
     generar_pregunta()
 
 def usar_power_up_eliminar():
     if st.session_state.power_ups['eliminar_2'] > 0 and len(st.session_state.opciones) > 2:
         st.session_state.power_ups['eliminar_2'] -= 1
-        # Eliminar 2 opciones incorrectas
         opciones_incorrectas = [op for op in st.session_state.opciones 
                                if op['kichwa'] != st.session_state.pregunta_actual['kichwa']]
         a_eliminar = random.sample(opciones_incorrectas, min(2, len(opciones_incorrectas)))
@@ -440,22 +407,52 @@ def usar_power_up_tiempo():
 # CSS personalizado - Optimizado para móvil
 st.markdown("""
 <style>
+    [data-testid="stAppViewContainer"] {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    [data-testid="stAppViewContainer"]::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 0;
+        pointer-events: none;
+    }
+    
+    [data-testid="stAppViewContainer"] > div {
+        position: relative;
+        z-index: 1;
+    }
+    
     .main-title {
         text-align: center;
         font-size: clamp(2em, 8vw, 3.5em);
         font-weight: bold;
-        background: linear-gradient(90deg, #FF6B6B, #4ECDC4, #45B7D1);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #5a4fcf;
         margin-bottom: 0.2em;
         padding: 0 0.5em;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
     }
+    
     .subtitle {
         text-align: center;
-        font-size: clamp(1em, 4vw, 1.2em);
-        color: #666;
-        margin-bottom: 2em;
+        font-size: clamp(1em, 4vw, 1.3em);
+        color: #444;
+        margin-bottom: 1.5em;
         padding: 0 1em;
+        font-weight: 500;
     }
     .stat-card {
         padding: clamp(1em, 3vw, 1.5em);
@@ -483,9 +480,30 @@ st.markdown("""
         font-weight: bold;
         transition: all 0.3s;
         min-height: 48px;
+        background: white;
+        border: 2px solid #667eea;
+        color: #667eea; 
     }
     
-    /* Mejoras para móvil */
+    .stButton>button:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    .stImage > img {
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        border: 4px solid white;
+    }
+    
+    div[data-testid="stExpander"] {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 10px;
+        border: 1px solid rgba(102, 126, 234, 0.2);
+    }
+    
     @media (max-width: 768px) {
         .main-title {
             font-size: 2.5em;
@@ -500,13 +518,11 @@ st.markdown("""
             padding: 1.2em 0.5em;
             font-size: 1em;
         }
-        /* Hacer columnas responsive */
         [data-testid="column"] {
             min-width: 0 !important;
         }
     }
     
-    /* Ocultar decoraciones de Streamlit en móvil */
     @media (max-width: 768px) {
         #MainMenu {visibility: hidden;}
         footer {visibility: hidden;}
@@ -515,17 +531,36 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# MENÚ PRINCIPAL
 if st.session_state.modo == "menu":
-    st.markdown('<h1 class="main-title">🎓 YACHAY KICHWA</h1>', unsafe_allow_html=True)
-    st.markdown('<p class="subtitle">Aprende Kichwa de forma divertida e interactiva</p>', unsafe_allow_html=True)
+    st.markdown('<h1 class="main-title">🌟 RUNASHIMI</h1>', unsafe_allow_html=True)
+    
+    try:
+        from PIL import Image
+        import os
+        
+        if os.path.exists('kichwa.png'):
+            image = Image.open('kichwa.png')
+            
+            ancho_original, alto_original = image.size
+            nuevo_alto = 500
+            nuevo_ancho = int((nuevo_alto / alto_original) * ancho_original)
+            
+            image_resized = image.resize((nuevo_ancho, nuevo_alto), Image.Resampling.LANCZOS)
+            
+            col1, col2, col3 = st.columns([0.5, 3, 0.5])
+            with col2:
+                st.image(image_resized, use_container_width=True, caption="")
+            
+            st.markdown('<p class="subtitle">Aprende Kichwa de manera interactiva y divertida 🎯</p>', unsafe_allow_html=True)
+        else:
+            st.markdown('<p class="subtitle">Aprende Kichwa de manera interactiva y divertida 🎯</p>', unsafe_allow_html=True)
+    except Exception as e:
+        st.markdown('<p class="subtitle">Aprende Kichwa de manera interactiva y divertida 🎯</p>', unsafe_allow_html=True)
     
     st.markdown("---")
     
-    # Diseño responsive
     st.markdown("### 🎮 Modos de Juego")
     
-    # Botón Juego de Preguntas
     col1, col2, col3 = st.columns([1, 6, 1])
     with col2:
         if st.button("🎯 Juego de Preguntas", use_container_width=True, type="primary", key="btn_juego_main"):
@@ -542,40 +577,55 @@ if st.session_state.modo == "menu":
     
     st.markdown("---")
     
-    # Información del juego
-    with st.expander("📖 ¿Cómo jugar?", expanded=False):
+    with st.expander("📖 ¿Cómo funciona?", expanded=False):
         st.info("""
-        1. Selecciona una categoría
-        2. Lee la palabra en Kichwa
-        3. Elige la traducción correcta
-        4. ¡Gana puntos y mantén tu racha!
+        **RunaShimi** es tu plataforma interactiva para aprender Kichwa 🌟
         
-        **Sistema de puntos:**
-        - Respuesta correcta: 10 puntos + bonificación de racha
-        - Bonus de velocidad: +5 pts (<5s) o +3 pts (<10s)
-        - 3 vidas por partida
-        - Acumula rachas para multiplicar tus puntos
+        **🎯 Cómo jugar:**
+        1. Elige una categoría que te guste
+        2. Escucha y lee la palabra en Kichwa
+        3. Selecciona la traducción correcta
+        4. ¡Acumula puntos, rachas y power-ups!
+        
+        **💎 Sistema de recompensas:**
+        - ⚡ Responde rápido para bonus de velocidad
+        - 🔥 Mantén rachas para multiplicadores x2 y x3
+        - 🎁 Gana power-ups aleatorios
+        - ⭐ Sube de nivel con experiencia (XP)
+        - 🏆 Desbloquea logros especiales
+        
+        **🎮 Modos de juego:**
+        - Clásico: Aprende sin presión
+        - Contrarreloj: Pon a prueba tu velocidad
+        - Desafío Extremo: Para expertos
         """)
     
     st.markdown("---")
     
-    # Referencias y créditos
-    with st.expander("📚 Referencias y Recursos"):
+    with st.expander("📚 Acerca del Proyecto"):
         st.markdown("""
-        ### Sobre el Kichwa
+        ### 🎓 Instituto Universitario Tecnológico del Azuay
         
-        El **Kichwa** (o Quechua) es una lengua indígena hablada por millones de personas en los Andes de Sudamérica, 
-        principalmente en Ecuador, Perú, Bolivia y Colombia. Es una de las lenguas originarias más importantes de América.
-        
-        ### Importancia cultural:
-        Aprender Kichwa ayuda a preservar una cultura milenaria y fortalece la identidad 
-        de los pueblos originarios andinos. ¡Cada palabra que aprendes mantiene viva esta lengua ancestral!
+        **Proyecto Educativo de Aprendizaje de Kichwa**
         
         ---
-        💡 **Dato importante:** El Kichwa es lengua oficial en Ecuador junto al español.
+        
+        **Desarrollado por:**  
+        **Mariuxi Andrea Calle Dumaguala**
+        
+        ---
+        
+        Este proyecto busca preservar y promover la lengua Kichwa mediante 
+        una plataforma interactiva de aprendizaje que utiliza técnicas de 
+        gamificación para hacer el proceso educativo más atractivo y efectivo.
+        
+        **Objetivos del proyecto:**
+        - Facilitar el aprendizaje del Kichwa de manera lúdica
+        - Preservar la lengua ancestral
+        - Promover la identidad cultural ecuatoriana
+        - Hacer accesible el aprendizaje a todas las edades
         """)
     
-    # Configuración
     with st.expander("⚙️ Configuración del Juego"):
         st.markdown("#### 🎯 Nivel de dificultad:")
         dificultad = st.radio(
@@ -613,7 +663,7 @@ if st.session_state.modo == "menu":
 
 # SELECCIÓN DE CATEGORÍA
 elif st.session_state.modo == "seleccionar_categoria":
-    st.markdown('<h1 class="main-title">Selecciona una Categoría</h1>', unsafe_allow_html=True)
+    st.markdown('<h1 class="main-title">🎯 Elige tu Aventura</h1>', unsafe_allow_html=True)
     
     if st.button("⬅️ Volver al menú", key="volver_menu_cat"):
         st.session_state.modo = "menu"
@@ -1042,7 +1092,6 @@ elif st.session_state.modo == "diccionario":
             if idx < len(datos):
                 st.markdown("---")
 
-# ESTADÍSTICAS
 elif st.session_state.modo == "estadisticas":
     st.markdown('<h1 class="main-title">📊 Estadísticas</h1>', unsafe_allow_html=True)
     
@@ -1052,7 +1101,6 @@ elif st.session_state.modo == "estadisticas":
     
     st.markdown("---")
     
-    # Grid responsive
     col1, col2 = st.columns(2)
     
     with col1:
@@ -1072,14 +1120,14 @@ elif st.session_state.modo == "estadisticas":
     
     st.markdown("---")
     
-    # Información adicional
-    st.markdown("### 📚 Recursos Recomendados")
+    st.markdown("### 🎓 Información del Proyecto")
     st.info("""
-    **Para profundizar en el Kichwa:**
+    **Instituto Universitario Tecnológico del Azuay**
     
+    Proyecto Educativo de Aprendizaje de Kichwa
     
-    📖 **Libros:**
-    - "Shimiyuk Kamu - Diccionario Kichwa-Castellano"
-    - "Yachakukkunapa Shimiyuk Kamu"
+    **Desarrollado por:** Mariuxi Andrea Calle Dumaguala
     
+    Este proyecto tiene como objetivo promover y preservar la lengua Kichwa 
+    mediante una plataforma interactiva de aprendizaje.
     """)
