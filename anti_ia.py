@@ -531,6 +531,33 @@ st.markdown("""
         color: #2c3e50 !important;
     }
     
+    /* CRÍTICO: Forzar todos los h1, h2, h3 a ser oscuros */
+    h1, h2, h3, h4, h5, h6 {
+        color: #2c3e50 !important;
+    }
+    
+    /* Forzar markdown de streamlit a ser oscuro */
+    .stMarkdown p, .stMarkdown span, .stMarkdown div {
+        color: #2c3e50 !important;
+    }
+    
+    /* Títulos específicos en el área principal */
+    [data-testid="stMarkdownContainer"] h1,
+    [data-testid="stMarkdownContainer"] h2,
+    [data-testid="stMarkdownContainer"] h3,
+    [data-testid="stMarkdownContainer"] h4 {
+        color: #2c3e50 !important;
+    }
+    
+    [data-testid="stMarkdownContainer"] p {
+        color: #2c3e50 !important;
+    }
+    
+    /* Asegurar que strong/bold también sea oscuro */
+    strong, b {
+        color: #1a252f !important;
+    }
+    
     @media (max-width: 768px) {
         .main-title {
             font-size: 2.5em;
@@ -571,7 +598,7 @@ if st.session_state.modo == "menu":
             if os.path.exists(ruta):
                 col1, col2, col3 = st.columns([0.5, 3, 0.5])
                 with col2:
-                    st.image(ruta, use_container_width=True)
+                    st.image(ruta, use_column_width=True)
                 imagen_cargada = True
                 break
         
@@ -592,7 +619,7 @@ if st.session_state.modo == "menu":
     
     st.markdown("---")
     
-    st.markdown("### 🎮 Modos de Juego")
+    st.markdown('<h3 style="color: #2c3e50 !important;">🎮 Modos de Juego</h3>', unsafe_allow_html=True)
     
     col1, col2, col3 = st.columns([1, 6, 1])
     with col2:
@@ -771,7 +798,7 @@ elif st.session_state.modo == "juego":
         """, unsafe_allow_html=True)
     
     st.markdown("---")
-    st.markdown("### 🎁 Power-Ups Disponibles")
+    st.markdown('<h3 style="color: #2c3e50 !important;">🎁 Power-Ups Disponibles</h3>', unsafe_allow_html=True)
     
     cols = st.columns(3)
     
@@ -824,7 +851,7 @@ elif st.session_state.modo == "juego":
         col1, col2 = st.columns([3, 1])
         
         with col1:
-            st.markdown(f"### 📚 {st.session_state.categoria}")
+            st.markdown(f'<h3 style="color: #2c3e50 !important;">📚 {st.session_state.categoria}</h3>', unsafe_allow_html=True)
             total_palabras = len(VOCABULARIO[st.session_state.categoria])
             palabras_vistas = len(st.session_state.preguntas_usadas)
             st.markdown(f"**Progreso: {palabras_vistas}/{total_palabras}**")
@@ -852,7 +879,7 @@ elif st.session_state.modo == "juego":
         
         st.markdown(f"<p style='text-align: center; color: #2c3e50; font-size: clamp(0.9em, 2.5vw, 1.1em);'>🎮 {st.session_state.modo_juego} | 🎯 {st.session_state.dificultad}</p>", unsafe_allow_html=True)
         
-        st.markdown("### 👇 Selecciona la respuesta correcta:")
+        st.markdown('<h3 style="color: #2c3e50 !important;">👇 Selecciona la respuesta correcta:</h3>', unsafe_allow_html=True)
         
         num_opciones = len(st.session_state.opciones)
         cols = st.columns(2 if num_opciones > 4 else 1)
@@ -883,7 +910,7 @@ elif st.session_state.modo == "juego":
     progreso_porcentaje = (palabras_completadas / total_palabras_categoria) * 100
     
     st.markdown("---")
-    st.markdown(f"### 📈 Palabras únicas vistas: {palabras_completadas}/{total_palabras_categoria} ({progreso_porcentaje:.0f}%)")
+    st.markdown(f'<h3 style="color: #2c3e50 !important;">📈 Palabras únicas vistas: {palabras_completadas}/{total_palabras_categoria} ({progreso_porcentaje:.0f}%)</h3>', unsafe_allow_html=True)
     st.progress(progreso_porcentaje / 100)
     
     st.markdown("---")
@@ -990,7 +1017,7 @@ elif st.session_state.modo == "fin_juego":
     st.markdown("---")
     
     if st.session_state.logros:
-        st.markdown("### 🏆 Logros Desbloqueados en esta Partida")
+        st.markdown('<h3 style="color: #2c3e50 !important;">🏆 Logros Desbloqueados en esta Partida</h3>', unsafe_allow_html=True)
         cols = st.columns(min(3, len(st.session_state.logros)))
         for idx, logro in enumerate(st.session_state.logros):
             with cols[idx % 3]:
@@ -1000,7 +1027,7 @@ elif st.session_state.modo == "fin_juego":
     
     with st.expander("📊 Análisis Detallado de Rendimiento"):
         if st.session_state.historial:
-            st.markdown("#### Últimas 10 Respuestas:")
+            st.markdown('<h4 style="color: #2c3e50 !important;">Últimas 10 Respuestas:</h4>', unsafe_allow_html=True)
             for i, item in enumerate(reversed(st.session_state.historial[-10:]), 1):
                 if item.get('correcta', False):
                     st.success(f"✅ {item['pregunta']} - ⚡ {item.get('tiempo', 0):.1f}s - 💎 {item.get('puntos', 0)} pts - 💫 {item.get('xp', 0)} XP")
@@ -1008,7 +1035,7 @@ elif st.session_state.modo == "fin_juego":
                     st.error(f"❌ {item['pregunta']} - Correcta: {item.get('respuesta_correcta', 'N/A')} - ⏱️ {item.get('tiempo', 0):.1f}s")
         
         if st.session_state.tiempo_respuesta:
-            st.markdown("#### 📈 Evolución de Tiempos de Respuesta")
+            st.markdown('<h4 style="color: #2c3e50 !important;">📈 Evolución de Tiempos de Respuesta</h4>', unsafe_allow_html=True)
             import matplotlib.pyplot as plt
             
             fig, ax = plt.subplots(figsize=(10, 4))
@@ -1053,7 +1080,7 @@ elif st.session_state.modo == "diccionario":
                  buscar.lower() in item['kichwa'].lower() or 
                  buscar.lower() in item['castellano'].lower()]
     
-    st.markdown(f"### Total de palabras encontradas: {len(datos)}")
+    st.markdown(f'<h3 style="color: #2c3e50 !important;">Total de palabras encontradas: {len(datos)}</h3>', unsafe_allow_html=True)
     st.markdown("---")
     
     for idx, item in enumerate(datos, 1):
@@ -1064,7 +1091,7 @@ elif st.session_state.modo == "diccionario":
                 st.markdown(f"**#{idx}**")
             
             with col2:
-                st.markdown(f"### 🗣️ {item['kichwa']}")
+                st.markdown(f'<h3 style="color: #2c3e50 !important;">🗣️ {item["kichwa"]}</h3>', unsafe_allow_html=True)
                 
                 if categoria_dict == "Colores" and 'color' in item:
                     color_hex = item['color']
@@ -1083,7 +1110,7 @@ elif st.session_state.modo == "diccionario":
                     </div>
                     """, unsafe_allow_html=True)
                 else:
-                    st.markdown(f"### 📝 {item['castellano']}")
+                    st.markdown(f'<h3 style="color: #2c3e50 !important;">📝 {item["castellano"]}</h3>', unsafe_allow_html=True)
             
             with col3:
                 if st.button("🔊", key=f"audio_dict_{idx}_{item['kichwa']}", help="Escuchar", use_container_width=True):
@@ -1113,14 +1140,14 @@ elif st.session_state.modo == "estadisticas":
         st.metric("✅ Preguntas Respondidas (Sesión)", st.session_state.preguntas_contestadas)
     
     st.markdown("---")
-    st.markdown("### 📖 Vocabulario por Categoría")
+    st.markdown('<h3 style="color: #2c3e50 !important;">📖 Vocabulario por Categoría</h3>', unsafe_allow_html=True)
     
     for categoria, palabras in VOCABULARIO.items():
         st.markdown(f"**{categoria}:** {len(palabras)} palabras")
     
     st.markdown("---")
     
-    st.markdown("### 🎓 Información del Proyecto")
+    st.markdown('<h3 style="color: #2c3e50 !important;">🎓 Información del Proyecto</h3>', unsafe_allow_html=True)
     st.info("""
     **Instituto Universitario Tecnológico del Azuay**
     
