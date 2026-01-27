@@ -6,15 +6,13 @@ from gtts import gTTS
 import os
 import tempfile
 
-# Configuración de la página
+
 st.set_page_config(
     page_title="KichwaPlay - Aprende Jugando",
     page_icon="🎮",
     layout="wide"
 )
 
-# Datos del vocabulario
-# Datos del vocabulario con colores RGB
 COLORES_RGB = {
     "Azul": "#0000FF",
     "Celeste": "#87CEEB",
@@ -124,7 +122,6 @@ VOCABULARIO = {
     ]
 }
 
-# Inicializar estado de sesión
 if 'modo' not in st.session_state:
     st.session_state.modo = "menu"
 if 'categoria' not in st.session_state:
@@ -205,7 +202,6 @@ def reproducir_audio(texto, lang='es'):
     except:
         st.warning("⚠️ No se pudo reproducir el audio")
 
-# Función para generar nueva pregunta
 def generar_pregunta():
     datos = VOCABULARIO[st.session_state.categoria]
     
@@ -487,7 +483,7 @@ st.markdown("""
     
     .stButton>button:hover {
         background: #667eea;
-        color: white;
+        color: black;
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
     }
